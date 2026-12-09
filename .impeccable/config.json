@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-09T15:38:02.017Z",
+        "reason": "Claude: #f0f0e6 is Vitalis' brand cream, from vitalis.nl via the vitalis-prototype repo the user gave as style reference"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-09T15:38:02.035Z",
+        "reason": "Claude: both dots are tied to real state (assistant preparing a reply; microphone listening), shown only then"
+      }
+    ]
+  }
+}
