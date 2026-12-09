@@ -1,5 +1,7 @@
 # Vitalis Innovatiekaart – prototype
 
+**Live:** https://vitalis-innovatiekaart.vercel.app (every push to `main` deploys automatically)
+
 A prototype for family members of Vitalis residents. The home page has two cards: on the left the house (it opens the walk), on the right the assistant.
 
 1. **The walk through the house** (opens at `#huis`, or `#huis/<room>` / `#huis/<innovation id>`): four illustrated rooms, one per theme: *Gezondheid & zorg* (bedroom and bathroom), *Bewegen* (hall and stairs), *Veiligheid* (entrance) and *Dagelijks leven & contact* (living room and kitchen). Scrolling moves a camera from innovation to innovation and crossfades into the next room. The room buttons at the top jump to a room, the arrows step one innovation forward or back, and "Meer informatie" opens the details in a side drawer.
