@@ -20,6 +20,24 @@
         ],
         "createdAt": "2026-12-09T15:38:02.035Z",
         "reason": "Claude: both dots are tied to real state (assistant preparing a reply; microphone listening), shown only then"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "v2.html"
+        ],
+        "createdAt": "2026-12-16T09:05:23.203Z",
+        "reason": "Claude: same as index.html, #f0f0e6 is Vitalis' brand cream from vitalis.nl"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "v2.html"
+        ],
+        "createdAt": "2026-12-16T09:05:23.218Z",
+        "reason": "Claude: same as index.html, both dots shown only while the assistant prepares a reply or the mic listens"
       }
     ]
   }

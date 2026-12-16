@@ -7,6 +7,8 @@ A prototype for family members of Vitalis residents. The home page has two cards
 1. **The walk through the house** (opens at `#huis`, or `#huis/<room>` / `#huis/<innovation id>`): four illustrated rooms, one per theme: *Gezondheid & zorg* (bedroom and bathroom), *Bewegen* (hall and stairs), *Veiligheid* (entrance) and *Dagelijks leven & contact* (living room and kitchen). Scrolling moves a camera from innovation to innovation and crossfades into the next room. The room buttons at the top jump to a room, the arrows step one innovation forward or back, and "Meer informatie" opens the details in a side drawer.
 2. **The assistant** (right card on the home page): a scripted chat (not real AI) that you can type or talk to. It answers from the same innovation list, shows cards and can jump to an innovation in the house.
 
+**Version 2** (`v2.html`, switch with the version menu in the header): the walk fills the whole screen, sized for laptop screens like a MacBook. The assistant sits at the bottom in the middle. Hovering over it or typing slides the filters in (theme, and who arranges it). Asking something, or picking a filter, opens the chat over the house; the cross closes it. The route filter also dims the other dots in the house.
+
 Each innovation shows who arranges it:
 
 | Indicator | Meaning |
@@ -36,6 +38,7 @@ Voice input needs Chrome or Edge (Web Speech API). Speech output works in most b
 | `js/rooms.js` | The four room drawings (SVG, 1600 × 1000). Move an object here and its `spot` in data.js together. |
 | `js/walk.js` | The scroll walk: camera, crossfade between rooms, dots |
 | `js/chat.js` | The assistant: keyword matching, answers, speech in and out |
+| `js/dock.js` | Version 2 only: the assistant docked under the house, its filters and opening/closing the chat |
 | `js/app.js` | Wires the page together: home cards, switching between home and house, room buttons, caption, detail drawer, language |
 | `css/styles.css` | Vitalis styling (colours from vitalis.nl, Barlow as a stand-in for DIN Pro) |
 

@@ -23,6 +23,16 @@
       <nav class="nav" aria-label="Hoofdmenu">
         <a class="nav-link" href="#huis" data-t="navMap">Het huis</a>
         <a class="nav-link" href="#assistent" data-t="navChat">Assistent</a>
+        <div class="version">
+          <button type="button" class="version-btn" aria-expanded="false" aria-controls="versionMenu">
+            <span data-t="v1Name">Versie 1</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <ul class="version-menu" id="versionMenu" hidden>
+            <li><a href="./" aria-current="page"><strong data-t="v1Name">Versie 1</strong><small data-t="v1Desc"></small></a></li>
+            <li><a href="v2.html"><strong data-t="v2Name">Versie 2</strong><small data-t="v2Desc"></small></a></li>
+          </ul>
+        </div>
         <div class="lang" role="group" aria-label="Taal / Language">
           <button type="button" data-lang="nl" aria-pressed="true">NL</button>
           <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -46,9 +56,7 @@
             <span class="house-play"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
           </a>
           <div class="house-body">
-            <span class="eyebrow" data-t="mapKicker">Ontdek wat kan helpen</span>
             <h1 data-t="mapTitle">Loop door het huis van uw naaste</h1>
-            <p class="house-lead" data-t="homeHouseLead"></p>
             <ul class="room-list"></ul>
             <div class="house-legend"></div>
             <a class="btn btn--primary btn--wide" href="#huis"><span data-t="openHouse">Bekijk het huis</span>
@@ -61,16 +69,11 @@
             <span class="avatar avatar--lg" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></span>
             <div class="chat-head-text">
               <h2 id="chatTitle" data-t="chatTitle">Chat of praat met de assistent</h2>
-              <p data-t="chatLead"></p>
             </div>
-            <button type="button" class="btn btn--ghost" data-newchat data-t="newChat">Nieuw gesprek</button>
-          </div>
-          <div class="voice-row">
-            <button type="button" class="btn btn--voice" data-voice aria-pressed="false">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
-              <span data-t="voiceMode">Spraakgesprek</span>
+            <button type="button" class="speak-toggle" data-speak aria-pressed="false" data-t-label="readAloud">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
             </button>
-            <label class="check"><input type="checkbox" data-speak /> <span data-t="readAloud">Voorlezen</span></label>
+            <button type="button" class="btn btn--ghost" data-newchat data-t="newChat">Nieuw gesprek</button>
           </div>
           <div class="messages" aria-live="polite"></div>
           <div class="chat-chips chips"></div>

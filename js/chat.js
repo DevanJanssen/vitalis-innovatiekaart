@@ -24,6 +24,8 @@ const SAY = {
   unknown: { nl: 'Dat begrijp ik nog niet helemaal. Kunt u het anders zeggen? Of kies een thema:', en: 'I don\'t quite understand that yet. Could you say it differently? Or pick a theme:' },
   follow: { nl: 'Wilt u er een bekijken op de kaart, of meer weten over wie het regelt?', en: 'Would you like to see one on the map, or know more about who arranges it?' },
   detail: { nl: '{name}: {short} {how}', en: '{name}: {short} {how}' },
+  filtered: { nl: 'Dit past bij uw keuze:', en: 'This fits your choice:' },
+  noneFiltered: { nl: 'Daarover vond ik niets binnen uw keuze. Zet een filter uit, of vraag het anders.', en: 'I found nothing on that within your choice. Turn a filter off, or ask it differently.' },
 };
 
 const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
@@ -123,16 +125,22 @@ function reply(text, memory) {
 
 /* ---------- the chat UI ---------- */
 
-export function createChat(root, { onShowOnMap, priceText, badge }) {
+export function createChat(root, { onShowOnMap, priceText, badge, onActivity = () => {} }) {
   const list = root.querySelector('.messages');
   const form = root.querySelector('.composer');
   const input = form.querySelector('input');
   const micBtn = root.querySelector('[data-mic]');
-  const voiceBtn = root.querySelector('[data-voice]');
-  const speakBox = root.querySelector('[data-speak]');
+  const speakBtn = root.querySelector('[data-speak]');
+  const readAloud = () => speakBtn.getAttribute('aria-pressed') === 'true';
+  speakBtn.addEventListener('click', () => {
+    speakBtn.setAttribute('aria-pressed', String(!readAloud()));
+    if (!readAloud()) stopSpeaking();
+  });
   const chipsBox = root.querySelector('.chat-chips');
   const status = root.querySelector('.voice-status');
   const memory = {};
+  const filter = { cat: null, route: null }; // version 2's filters: answers only show what fits
+  const fits = (it) => (!filter.cat || it.cat === filter.cat) && (!filter.route || it.route === filter.route);
 
   /* --- messages --- */
   const scroll = () => list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
@@ -197,17 +205,21 @@ export function createChat(root, { onShowOnMap, priceText, badge }) {
     if (!text) return;
     fromVoice = viaVoice;
     stopSpeaking();
+    onActivity();
     userMsg(text);
     input.value = '';
     const dots = typing();
     setTimeout(() => {
       dots.remove();
       const r = reply(text, memory);
+      if (r.items.length && (filter.cat || filter.route)) {
+        r.items = r.items.filter(fits);
+        if (!r.items.length) { r.text = L(SAY.noneFiltered); r.follow = false; }
+      }
       const spoken = r.items.length > 1 ? `${r.text} ${r.items.map((i) => L(i.name)).join(', ')}.` : r.text;
       botMsg(r.text, r.items);
       if (r.follow) botMsg(L(SAY.follow));
-      if (speakBox.checked || fromVoice) speak(spoken);
-      else if (voiceMode) listen();
+      if (readAloud() || fromVoice) speak(spoken);
     }, 650);
   }
 
@@ -216,24 +228,23 @@ export function createChat(root, { onShowOnMap, priceText, badge }) {
   /* --- speech out --- */
   const synth = window.speechSynthesis;
   function speak(text) {
-    if (!synth) { if (voiceMode) listen(); return; }
+    if (!synth) return;
     const u = new SpeechSynthesisUtterance(text);
     const code = getLang() === 'nl' ? 'nl' : 'en';
     u.lang = code === 'nl' ? 'nl-NL' : 'en-GB';
     const voice = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith(code));
     if (voice) u.voice = voice;
     u.rate = 0.98;
-    u.onend = () => { if (voiceMode) listen(); };
     synth.speak(u);
   }
   function stopSpeaking() { synth?.cancel(); }
 
   /* --- speech in --- */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let rec = null, listening = false, voiceMode = false;
+  let rec = null, listening = false;
   function setStatus(text) { status.textContent = text; status.hidden = !text; }
   function listen() {
-    if (!SR) { setStatus(t('noSpeech')); voiceMode = false; voiceBtn.setAttribute('aria-pressed', 'false'); return; }
+    if (!SR) { setStatus(t('noSpeech')); return; }
     if (listening) return;
     stopSpeaking();
     rec = new SR();
@@ -246,7 +257,7 @@ export function createChat(root, { onShowOnMap, priceText, badge }) {
       for (const r of e.results) (r.isFinal ? (finalText = r[0].transcript) : (interim += r[0].transcript));
       input.value = finalText || interim;
     };
-    rec.onerror = (e) => { if (e.error === 'not-allowed') { voiceMode = false; voiceBtn.setAttribute('aria-pressed', 'false'); setStatus(t('noSpeech')); } };
+    rec.onerror = (e) => { if (e.error === 'not-allowed') setStatus(t('noSpeech')); };
     rec.onend = () => {
       listening = false;
       micBtn.classList.remove('listening');
@@ -254,7 +265,6 @@ export function createChat(root, { onShowOnMap, priceText, badge }) {
       if (status.textContent === t('listening')) setStatus('');
       const said = finalText || input.value;
       if (said.trim()) ask(said, true);
-      else if (voiceMode) setTimeout(listen, 300);
     };
     rec.start();
     listening = true;
@@ -265,12 +275,6 @@ export function createChat(root, { onShowOnMap, priceText, badge }) {
   function stopListening() { rec?.stop(); }
 
   micBtn.addEventListener('click', () => (listening ? stopListening() : listen()));
-  voiceBtn.addEventListener('click', () => {
-    voiceMode = !voiceMode;
-    voiceBtn.setAttribute('aria-pressed', String(voiceMode));
-    voiceBtn.querySelector('span').textContent = voiceMode ? t('voiceModeOn') : t('voiceMode');
-    if (voiceMode) listen(); else { stopListening(); stopSpeaking(); setStatus(''); }
-  });
 
   function reset() {
     list.innerHTML = '';
@@ -284,7 +288,15 @@ export function createChat(root, { onShowOnMap, priceText, badge }) {
 
   return {
     ask,
+    /** Set the filters ({ cat, route }, null = all) and show what fits. */
+    setFilter(next) {
+      Object.assign(filter, next);
+      if (!filter.cat && !filter.route) return;
+      onActivity();
+      stopSpeaking();
+      botMsg(L(SAY.filtered), INNOVATIONS.filter(fits));
+    },
     /** Called after a language change: restart in the new language. */
-    relabel() { voiceBtn.querySelector('span').textContent = voiceMode ? t('voiceModeOn') : t('voiceMode'); reset(); },
+    relabel() { reset(); },
   };
 }

@@ -74,7 +74,7 @@ export function createWalk(section, { onChange, onOpen }) {
     };
 
     // p runs from -1 (intro: the whole first room) to N-1 (the last stop)
-    const p = Math.min(N - 1, Math.max(-1, (window.scrollY - section.offsetTop) / (STEP_VH * vh) - 1));
+    const p = Math.min(N - 1, Math.max(-1, (window.scrollY - section.offsetTop) / (STEP_VH * window.innerHeight) - 1));
     const shown = new Map();
     if (p < 0) {
       const f = ease(p + 1), a = cam(0, zoom);

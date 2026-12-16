@@ -5,6 +5,7 @@ import { L, t, applyStatic, setLang, onLang } from './i18n.js';
 import { createWalk, STOPS } from './walk.js';
 import { roomSvg } from './rooms.js';
 import { createChat } from './chat.js';
+import { createDock } from './dock.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const byId = Object.fromEntries(INNOVATIONS.map((i) => [i.id, i]));
@@ -41,6 +42,17 @@ sizeBtn.addEventListener('click', () => {
   const on = document.documentElement.classList.toggle('large');
   sizeBtn.setAttribute('aria-pressed', String(on));
 });
+
+/* version menu: a disclosure with links to the other versions */
+const versionBtn = $('.version-btn');
+const versionMenu = $('#versionMenu');
+function toggleVersions(open) {
+  versionBtn.setAttribute('aria-expanded', String(open));
+  versionMenu.hidden = !open;
+}
+versionBtn.addEventListener('click', () => toggleVersions(versionMenu.hidden));
+document.addEventListener('click', (e) => { if (!e.target.closest('.version')) toggleVersions(false); });
+$('.version').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !versionMenu.hidden) { e.stopPropagation(); toggleVersions(false); versionBtn.focus(); } });
 
 /* ---------- the walk through the rooms ---------- */
 const section = $('#huis');
@@ -152,21 +164,24 @@ function renderDetail(it) {
   ask.textContent = t('askAssistant');
   ask.addEventListener('click', () => {
     closeDrawer();
-    location.hash = '#assistent';
+    if (home) location.hash = '#assistent';
     chat.ask(L(it.name));
   });
 }
 
 /* ---------- assistant ---------- */
+let dock = null; // version 2: the assistant docked at the bottom of the house
 const chat = createChat($('#assistent'), {
   priceText,
   badge,
-  onShowOnMap: (id) => { location.hash = `#huis/${id}`; },
+  onShowOnMap: (id) => { dock?.close(); location.hash = `#huis/${id}`; },
+  onActivity: () => dock?.open(),
 });
+if ($('.dock')) dock = createDock($('.dock'), chat, (route) => { document.body.dataset.route = route || ''; });
 
 /* ---------- home: the house card ---------- */
 const slides = $('.house-slides');
-for (const c of CATEGORIES) {
+if (slides) for (const c of CATEGORIES) {
   const d = document.createElement('div');
   d.className = 'house-slide';
   d.dataset.cat = c.id;
@@ -185,6 +200,7 @@ function autoplay() {
 }
 
 function renderHouseCard() {
+  if (!slides) return;
   const list = $('.room-list');
   list.innerHTML = '';
   CATEGORIES.forEach((c, k) => {
@@ -206,14 +222,16 @@ function renderHouseCard() {
   showSlide(slide);
 }
 
-/* ---------- views: #huis (the house, optionally #huis/<room or innovation>) or the home page ---------- */
+/* ---------- views: #huis (the house, optionally #huis/<room or innovation>) or the home page.
+   Version 2 has no home page: it is always the house. ---------- */
 const home = $('#home');
 const footer = $('.footer');
 function route() {
   const [view, target] = location.hash.slice(1).split('/');
-  const inHouse = view === 'huis';
-  home.hidden = inHouse;
-  footer.hidden = inHouse;
+  if (!home && view !== 'huis') return; // v2: only #huis/... moves the walk
+  const inHouse = !home || view === 'huis';
+  if (home) home.hidden = inHouse;
+  if (footer) footer.hidden = inHouse;
   section.hidden = !inHouse;
   document.body.classList.toggle('in-house', inHouse);
   if (inHouse) {
@@ -221,7 +239,7 @@ function route() {
     walk.refresh();
     const i = !target ? -1 : byId[target] ? STOPS.findIndex((s) => s.id === target) : walk.firstOf(target);
     walk.goTo(i, false);
-  } else {
+  } else if (home) {
     autoplay();
     if (view === 'assistent' && window.matchMedia('(max-width: 1000px)').matches) $('#assistent').scrollIntoView();
     else window.scrollTo({ top: 0, behavior: 'instant' });
@@ -238,6 +256,6 @@ function renderAll() {
   renderHouseCard();
   if (openId) renderDetail(byId[openId]);
 }
-onLang(() => { renderAll(); chat.relabel(); });
+onLang(() => { renderAll(); chat.relabel(); dock?.relabel(); });
 renderAll();
 route();
