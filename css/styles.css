@@ -122,7 +122,8 @@ a { color: inherit; }
 .walk-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--cream); }
 .walk-rooms { position: absolute; inset: 0; }
 .room { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; visibility: hidden; }
-.room svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* the drawing gets its own layer, so moving or pulsing dots never repaint it */
+.room svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform; }
 .walk-vignette {
   position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at 50% 38%, transparent 40%, rgba(240, 240, 230, .55) 100%);
@@ -146,12 +147,12 @@ a { color: inherit; }
 .cat-btn[aria-pressed="true"] { background: var(--ink); color: var(--white); }
 .cat-btn[aria-pressed="true"] .icon { color: var(--yellow); }
 .walk-progress { position: absolute; left: 0; right: 0; top: 0; height: 5px; z-index: 6; background: rgba(0, 0, 0, .05); }
-.walk-progress span { display: block; height: 100%; background: var(--red); transform-origin: 0 50%; transform: scaleX(var(--progress, 0)); }
+.walk-progress span { display: block; height: 100%; background: var(--red); transform-origin: 0 50%; transform: scaleX(0); }
 
-/* the dots on the objects; --inv undoes the camera zoom so they stay the same size */
+/* the dots on the objects; walk.js scales them to undo the camera zoom, so they stay the same size */
 .marker {
   position: absolute; width: 0; height: 0; padding: 0; border: 0; background: none;
-  transform: scale(var(--inv, 1)); --c: var(--red);
+  --c: var(--red);
 }
 .marker[data-route="family"] { --c: var(--teal); }
 .marker[data-route="caregiver"] { --c: var(--yellow); }
@@ -414,7 +415,8 @@ body[data-route="caregiver"] .marker:not([data-route="caregiver"]) { opacity: .2
   .site-header .bar { min-height: 72px; gap: 12px; }
   .logo { width: 100px; }
   .divider, .product, .nav-link, .text-size .label { display: none; }
-  .walk-rail { top: 72px; left: 12px; right: 12px; translate: none; }
+  /* no blur on phones: it would be recomputed over the moving room every frame */
+  .walk-rail { top: 72px; left: 12px; right: 12px; translate: none; backdrop-filter: none; background: rgba(255, 255, 255, .94); }
   .walk-back { top: 14px; left: 12px; }
   .home { padding: 12px 12px 28px; }
   .home-grid { gap: 16px; }

@@ -47,10 +47,15 @@ export function createWalk(section, { onChange, onOpen }) {
     markers.push(b);
   });
 
-  const stopTop = (i) => section.offsetTop + (i + 1) * STEP_VH * window.innerHeight;
+  const progress = section.querySelector('.walk-progress span');
+  /* Scroll distance per stop in px, taken from the section (set in vh). Not window.innerHeight:
+     that changes while a phone's address bar slides away, which made the camera jump. */
+  const stepPx = () => (section.offsetHeight * STEP_VH) / ((N + 1) * STEP_VH + 1);
+  const stopTop = (i) => section.offsetTop + (i + 1) * stepPx();
   const cam = (i, zoom) => ({ x: STOPS[i].spot[0] / ROOM_W, y: STOPS[i].spot[1] / ROOM_H, s: zoom });
 
-  let current = -2;
+  let current = -2, sizedW = 0;
+  const scales = {}; // last camera scale per room
   function render() {
     frame = 0;
     const vw = stage.clientWidth, vh = stage.clientHeight;
@@ -58,23 +63,30 @@ export function createWalk(section, { onChange, onOpen }) {
     const narrow = vw < 760;
     // The room covers the stage; the camera zooms in and keeps the object above the caption.
     const W = Math.max(vw, vh * RATIO), H = W / RATIO;
+    if (W !== sizedW) {
+      sizedW = W;
+      for (const c of CATEGORIES) { layers[c.id].style.width = `${W}px`; layers[c.id].style.height = `${H}px`; }
+    }
     const zoom = narrow ? 1.15 : 1.4;
     const cy = narrow ? 0.34 : 0.38;
-    const place = (layer, c, opacity) => {
+    const place = (cat, c, opacity) => {
+      const layer = layers[cat];
       const tx = Math.min(0, Math.max(vw - c.s * W, vw / 2 - c.s * c.x * W));
       // the room may rise above the caption, so things on the floor stay visible
       const ty = Math.min(0, Math.max(vh * 0.7 - c.s * H, cy * vh - c.s * c.y * H));
-      layer.style.width = `${W}px`;
-      layer.style.height = `${H}px`;
       layer.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${c.s})`;
-      layer.style.setProperty('--inv', String(1 / c.s));
+      // Undo the zoom on the dots themselves: a CSS variable on the room would restyle its whole drawing every frame.
+      if (scales[cat] !== c.s) {
+        scales[cat] = c.s;
+        STOPS.forEach((it, k) => { if (it.cat === cat) markers[k].style.transform = `scale(${1 / c.s})`; });
+      }
       layer.style.opacity = String(opacity);
       layer.style.visibility = opacity > 0.01 ? 'visible' : 'hidden';
       layer.style.pointerEvents = opacity > 0.5 ? 'auto' : 'none';
     };
 
     // p runs from -1 (intro: the whole first room) to N-1 (the last stop)
-    const p = Math.min(N - 1, Math.max(-1, (window.scrollY - section.offsetTop) / (STEP_VH * window.innerHeight) - 1));
+    const p = Math.min(N - 1, Math.max(-1, (window.scrollY - section.offsetTop) / stepPx() - 1));
     const shown = new Map();
     if (p < 0) {
       const f = ease(p + 1), a = cam(0, zoom);
@@ -92,14 +104,17 @@ export function createWalk(section, { onChange, onOpen }) {
     }
     for (const c of CATEGORIES) {
       const v = shown.get(c.id);
-      if (v) place(layers[c.id], v[0], v[1]);
+      if (v) place(c.id, v[0], v[1]);
       else { layers[c.id].style.opacity = '0'; layers[c.id].style.visibility = 'hidden'; }
     }
 
     const c = p < -0.5 ? -1 : Math.round(p);
-    markers.forEach((m, k) => { m.dataset.near = k === c ? '1' : '0'; });
-    section.style.setProperty('--progress', String((p + 1) / N));
-    if (c !== current) { current = c; onChange(c >= 0 ? STOPS[c] : null, c); }
+    progress.style.transform = `scaleX(${(p + 1) / N})`;
+    if (c !== current) {
+      current = c;
+      markers.forEach((m, k) => { m.dataset.near = k === c ? '1' : '0'; });
+      onChange(c >= 0 ? STOPS[c] : null, c);
+    }
   }
 
   let frame = 0;
@@ -114,7 +129,7 @@ export function createWalk(section, { onChange, onOpen }) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const top = i < 0 ? section.offsetTop : stopTop(i);
     // Neighbouring stops glide; far jumps (another room, or from the chat) land at once.
-    const near = Math.abs(window.scrollY - top) < 2.5 * STEP_VH * window.innerHeight;
+    const near = Math.abs(window.scrollY - top) < 2.5 * stepPx();
     window.scrollTo({ top, behavior: smooth && near && !reduce ? 'smooth' : 'instant' });
   }
 

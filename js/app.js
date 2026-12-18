@@ -61,10 +61,13 @@ const caption = $('.walk-caption', section);
 let stop = null, stopIndex = -1;
 
 const walk = createWalk(section, {
-  onChange: (it, i) => { stop = it; stopIndex = i; renderCaption(); renderRail(); },
+  onChange: (it, i) => { stop = it; stopIndex = i; renderCaption(); markRail(); },
   onOpen: (id) => openDrawer(id),
 });
 
+function markRail() {
+  for (const b of rail.children) b.setAttribute('aria-pressed', String(stop?.cat === b.dataset.cat));
+}
 function renderRail() {
   rail.innerHTML = '';
   for (const c of CATEGORIES) {
@@ -72,12 +75,12 @@ function renderRail() {
     b.type = 'button';
     b.className = 'cat-btn';
     b.dataset.cat = c.id;
-    b.setAttribute('aria-pressed', String(stop?.cat === c.id));
     b.innerHTML = `${icon(c.icon)}<span></span>`;
     b.lastChild.textContent = L(c.name);
     b.addEventListener('click', () => walk.goTo(walk.firstOf(c.id)));
     rail.appendChild(b);
   }
+  markRail();
 }
 
 function renderCaption() {
