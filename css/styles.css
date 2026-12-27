@@ -450,4 +450,13 @@ body[data-route="caregiver"] .marker:not([data-route="caregiver"]) { opacity: .2
   .dock .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .dock .chip { flex: none; }
 }
+/* Version 2 on phones: once there is an answer the filters fold away; only a filter that is on stays, to turn it off */
+@media (max-width: 760px), (hover: none) and (max-height: 500px) {
+  .dock.is-folded .tray { grid-template-rows: 0fr; }
+  .dock.is-folded .tray .tray-inner { opacity: 0; padding-block: 0; }
+  .dock.is-folded .tray:has([aria-pressed="true"]) { grid-template-rows: 1fr; }
+  .dock.is-folded .tray:has([aria-pressed="true"]) .tray-inner { opacity: 1; transform: none; padding: 8px 12px; }
+  .dock.is-folded .filter-label, .dock.is-folded .filter-chip[aria-pressed="false"],
+  .dock.is-folded .filter-group:not(:has([aria-pressed="true"])) { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

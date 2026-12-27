@@ -16,6 +16,7 @@ export function createDock(root, chat, onRoute) {
   function open() {
     used = true;
     showBtn.hidden = true;
+    root.classList.add('is-folded'); // phones: the filters make room for the answer (see styles.css)
     if (isOpen()) return;
     panel.hidden = false;
     requestAnimationFrame(() => panel.classList.add('is-open'));
@@ -26,6 +27,9 @@ export function createDock(root, chat, onRoute) {
     setTimeout(() => { if (!isOpen()) panel.hidden = true; }, 250);
     showBtn.hidden = !used;
   }
+
+  /* going back to the input brings the filters back */
+  for (const type of ['focus', 'click']) input.addEventListener(type, () => root.classList.remove('is-folded'));
 
   root.querySelector('[data-closechat]').addEventListener('click', () => { close(); input.focus(); });
   showBtn.addEventListener('click', open);

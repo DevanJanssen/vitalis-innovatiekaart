@@ -211,6 +211,10 @@ export function createChat(root, { onShowOnMap, priceText, badge, onActivity = (
     onActivity();
     userMsg(text);
     input.value = '';
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      input.blur(); // close the on-screen keyboard, it would cover the answer
+      if (root.matches('.chat-panel')) list.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
     const dots = typing();
     setTimeout(() => {
       dots.remove();
