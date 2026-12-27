@@ -144,6 +144,8 @@ export function createChat(root, { onShowOnMap, priceText, badge, onActivity = (
 
   /* --- messages --- */
   const scroll = () => list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
+  /* Show an answer from its start: the best match comes first, so a long answer must not scroll past it. */
+  const scrollToStart = (el) => list.scrollTo({ top: el.offsetTop - list.firstElementChild.offsetTop, behavior: 'smooth' });
   function userMsg(text) {
     const el = document.createElement('div');
     el.className = 'msg-user';
@@ -163,7 +165,8 @@ export function createChat(root, { onShowOnMap, priceText, badge, onActivity = (
       el.querySelector('.bubble').appendChild(cards);
     }
     list.appendChild(el);
-    scroll();
+    scrollToStart(el);
+    return el;
   }
   function card(it) {
     const c = document.createElement('article');
@@ -217,8 +220,8 @@ export function createChat(root, { onShowOnMap, priceText, badge, onActivity = (
         if (!r.items.length) { r.text = L(SAY.noneFiltered); r.follow = false; }
       }
       const spoken = r.items.length > 1 ? `${r.text} ${r.items.map((i) => L(i.name)).join(', ')}.` : r.text;
-      botMsg(r.text, r.items);
-      if (r.follow) botMsg(L(SAY.follow));
+      const answer = botMsg(r.text, r.items);
+      if (r.follow) { botMsg(L(SAY.follow)); scrollToStart(answer); }
       if (readAloud() || fromVoice) speak(spoken);
     }, 650);
   }

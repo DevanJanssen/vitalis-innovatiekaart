@@ -53,7 +53,7 @@ export const INNOVATIONS = [
     name: { nl: 'Druppelbril', en: 'Eye-drop glasses' },
     short: { nl: 'Een bril die het flesje boven het oog houdt, zodat uw naaste zelf oogdruppels kan indruppelen.',
              en: 'Glasses that hold the bottle above the eye, so your loved one can put in eye drops themselves.' },
-    keywords: ['oog', 'ogen', 'oogdruppels', 'druppelen', 'druppels', 'bril', 'eye', 'eyes', 'drops', 'glasses'],
+    keywords: ['oog', 'ogen', 'oogdruppels', 'oogdruppelen', 'druppelen', 'indruppelen', 'druppels', 'bril', 'eye', 'eyes', 'drops', 'eyedrops', 'glasses'],
   },
   {
     id: 'swash', cat: 'health', route: 'vitalis', spot: [1300, 566], source: VIT_CARE,
@@ -104,14 +104,14 @@ export const INNOVATIONS = [
     name: { nl: 'Tweede trapleuning', en: 'Second stair rail' },
     short: { nl: 'Extra steun aan beide kanten van de trap, bij minder kracht in de benen of slecht zien.',
              en: 'Extra support on both sides of the stairs, for weaker legs or poor eyesight.' },
-    keywords: ['trap', 'traplopen', 'leuning', 'vallen', 'benen', 'stairs', 'rail', 'handrail', 'fall', 'legs'],
+    keywords: ['trap', 'trappen', 'trappen lopen', 'traplopen', 'traplift', 'leuning', 'vallen', 'benen', 'stairs', 'stairlift', 'rail', 'handrail', 'fall', 'legs'],
   },
   {
     id: 'trapassistent', cat: 'moving', route: 'caregiver', price: [1500, 3000], spot: [165, 600], source: HMW + 'wonen/veilig-wonen/uitglijden-vallen-voorkomen',
     name: { nl: 'Trapassistent', en: 'Stair assistant' },
     short: { nl: 'Een beugel die met u meeloopt op de trap. Voor wie onzeker is of traplopen zwaar vindt.',
              en: 'A handle that moves with you on the stairs. For people who feel unsure or find stairs heavy.' },
-    keywords: ['trap', 'traplopen', 'onzeker', 'bang', 'zwaar', 'stairs', 'climb', 'unsure', 'afraid'],
+    keywords: ['trap', 'trappen', 'trappen lopen', 'traplopen', 'traplift', 'onzeker', 'bang', 'zwaar', 'stairs', 'stairlift', 'climb', 'unsure', 'afraid'],
   },
   {
     id: 'balansriem', cat: 'moving', route: 'caregiver', price: [800, 1500], spot: [1440, 662], source: HMW + 'voortbewegen-en-rijden/lopen',
