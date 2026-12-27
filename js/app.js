@@ -101,7 +101,8 @@ function renderCaption() {
     box.querySelector('.short').textContent = L(stop.short);
     const row = box.querySelector('.caption-row');
     row.prepend(badge(stop.route));
-    row.querySelector('.price').textContent = priceText(stop);
+    if (stop.route === 'vitalis') row.querySelector('.price').remove(); // the badge already says it
+    else row.querySelector('.price').textContent = priceText(stop);
     const more = row.querySelector('button');
     more.textContent = t('moreInfo');
     const id = stop.id;

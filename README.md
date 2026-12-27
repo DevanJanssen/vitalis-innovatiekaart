@@ -2,12 +2,14 @@
 
 **Live:** https://vitalis-innovatiekaart.vercel.app (every push to `main` deploys automatically)
 
-A prototype for family members of Vitalis residents. The home page has two cards: on the left the house (it opens the walk), on the right the assistant.
+A prototype for family members of Vitalis residents. Version 2 opens by default; switch with the version menu in the header.
+
+**Version 1** (`v1.html`): the home page has two cards: on the left the house (it opens the walk), on the right the assistant.
 
 1. **The walk through the house** (opens at `#huis`, or `#huis/<room>` / `#huis/<innovation id>`): four illustrated rooms, one per theme: *Gezondheid & zorg* (bedroom and bathroom), *Bewegen* (hall and stairs), *Veiligheid* (entrance) and *Dagelijks leven & contact* (living room and kitchen). Scrolling moves a camera from innovation to innovation and crossfades into the next room. The room buttons at the top jump to a room, the arrows step one innovation forward or back, and "Meer informatie" opens the details in a side drawer.
 2. **The assistant** (right card on the home page): a scripted chat (not real AI) that you can type or talk to. It answers from the same innovation list, shows cards and can jump to an innovation in the house.
 
-**Version 2** (`v2.html`, switch with the version menu in the header): the walk fills the whole screen, sized for laptop screens like a MacBook. The assistant sits at the bottom in the middle. Hovering over it or typing slides the filters in (theme, and who arranges it). Asking something, or picking a filter, opens the chat over the house; the cross closes it. The route filter also dims the other dots in the house.
+**Version 2** (`index.html`, the default; `v2.html` redirects here): the walk fills the whole screen, sized for laptop screens like a MacBook. The assistant sits at the bottom in the middle. Hovering over it or typing slides the filters in (theme, and who arranges it). Asking something, or picking a filter, opens the chat over the house; the cross closes it. The route filter also dims the other dots in the house.
 
 Each innovation shows who arranges it:
 

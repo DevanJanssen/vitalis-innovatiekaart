@@ -172,7 +172,7 @@ export function createChat(root, { onShowOnMap, priceText, badge, onActivity = (
     c.querySelector('.chat-card-top').appendChild(badge(it.route));
     c.querySelector('h3').textContent = L(it.name);
     c.querySelector('p').textContent = L(it.short);
-    c.querySelector('.price').textContent = priceText(it);
+    if (it.route !== 'vitalis') c.querySelector('.price').textContent = priceText(it); // the badge already says it
     const b = c.querySelector('button');
     b.textContent = t('showOnMap') + ' →';
     b.addEventListener('click', () => onShowOnMap(it.id));

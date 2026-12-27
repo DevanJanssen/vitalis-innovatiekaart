@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body>
+<body class="v2">
   <a class="skip" href="#main" data-t="skip">Naar hoofdinhoud</a>
 
   <header class="site-header">
@@ -21,16 +21,14 @@
         <span class="product" data-t="product">Innovatiekaart</span>
       </a>
       <nav class="nav" aria-label="Hoofdmenu">
-        <a class="nav-link" href="#huis" data-t="navMap">Het huis</a>
-        <a class="nav-link" href="#assistent" data-t="navChat">Assistent</a>
         <div class="version">
           <button type="button" class="version-btn" aria-expanded="false" aria-controls="versionMenu">
-            <span data-t="v1Name">Versie 1</span>
+            <span data-t="v2Name">Versie 2</span>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <ul class="version-menu" id="versionMenu" hidden>
-            <li><a href="./" aria-current="page"><strong data-t="v1Name">Versie 1</strong><small data-t="v1Desc"></small></a></li>
-            <li><a href="v2.html"><strong data-t="v2Name">Versie 2</strong><small data-t="v2Desc"></small></a></li>
+            <li><a href="v1.html"><strong data-t="v1Name">Versie 1</strong><small data-t="v1Desc"></small></a></li>
+            <li><a href="./" aria-current="page"><strong data-t="v2Name">Versie 2</strong><small data-t="v2Desc"></small></a></li>
           </ul>
         </div>
         <div class="lang" role="group" aria-label="Taal / Language">
@@ -47,58 +45,11 @@
   </header>
 
   <main id="main">
-    <!-- HOME: the house on the left, the assistant on the right -->
-    <section id="home" class="home">
-      <div class="home-grid">
-        <article class="house-card">
-          <a class="house-preview" href="#huis" tabindex="-1" aria-hidden="true">
-            <div class="house-slides"></div>
-            <span class="house-play"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-          </a>
-          <div class="house-body">
-            <h1 data-t="mapTitle">Loop door het huis van uw naaste</h1>
-            <ul class="room-list"></ul>
-            <div class="house-legend"></div>
-            <a class="btn btn--primary btn--wide" href="#huis"><span data-t="openHouse">Bekijk het huis</span>
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-          </div>
-        </article>
-
-        <section id="assistent" class="chat-panel" aria-labelledby="chatTitle">
-          <div class="chat-head">
-            <span class="avatar avatar--lg" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></span>
-            <div class="chat-head-text">
-              <h2 id="chatTitle" data-t="chatTitle">Chat of praat met de assistent</h2>
-            </div>
-            <button type="button" class="speak-toggle" data-speak aria-pressed="false" data-t-label="readAloud">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
-            </button>
-            <button type="button" class="btn btn--ghost" data-newchat data-t="newChat">Nieuw gesprek</button>
-          </div>
-          <div class="messages" aria-live="polite"></div>
-          <div class="chat-chips chips"></div>
-          <p class="voice-status" hidden></p>
-          <form class="composer" autocomplete="off">
-            <label class="sr-only" for="chatInput" data-t="placeholder"></label>
-            <input id="chatInput" type="text" data-t-placeholder="placeholder" />
-            <button type="button" class="round round--mic" data-mic data-t-label="mic">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-            </button>
-            <button type="submit" class="round round--send" data-t-label="send">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
-            </button>
-          </form>
-          <p class="disclaimer" data-t="disclaimer"></p>
-        </section>
-      </div>
-    </section>
-
     <!-- THE HOUSE: scroll through the rooms -->
-    <section id="huis" class="walk" hidden>
+    <section id="huis" class="walk">
       <div class="walk-stage">
         <div class="walk-rooms"></div>
         <div class="walk-vignette" aria-hidden="true"></div>
-        <a class="walk-back" href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span data-t="backHome">Terug</span></a>
         <nav class="walk-rail" data-t-label="rooms"></nav>
         <div class="walk-progress" aria-hidden="true"><span></span></div>
         <div class="walk-caption" aria-live="polite"></div>
@@ -112,9 +63,49 @@
         </div>
       </div>
     </section>
-  </main>
 
-  <footer class="footer" data-t="footer"></footer>
+    <!-- THE ASSISTANT, docked at the bottom: filters slide in on hover or typing, the chat opens over the house -->
+    <section id="assistent" class="dock" aria-labelledby="chatTitle">
+      <div class="dock-panel" hidden>
+        <div class="chat-head">
+          <span class="avatar avatar--lg" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></span>
+          <h2 id="chatTitle" data-t="chatTitle">Vraag het de assistent</h2>
+          <button type="button" class="speak-toggle" data-speak aria-pressed="false" data-t-label="readAloud">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
+          </button>
+          <button type="button" class="btn btn--ghost" data-newchat data-t="newChat">Nieuw gesprek</button>
+          <button type="button" class="dock-close" data-closechat data-t-label="closeChat">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <div class="messages" aria-live="polite"></div>
+        <div class="chat-chips chips"></div>
+        <p class="disclaimer" data-t="disclaimer"></p>
+      </div>
+      <div class="dock-bar">
+        <div class="tray">
+          <div class="tray-inner">
+            <div class="filter-group"><span class="filter-label" data-t="filterTheme">Thema</span><div class="chips" data-filter="cat"></div></div>
+            <div class="filter-group"><span class="filter-label" data-t="filterRoute">Wie regelt het?</span><div class="chips" data-filter="route"></div></div>
+            <div class="tray-actions">
+              <button type="button" class="btn btn--ghost" data-showchat hidden data-t="showChat">Toon gesprek</button>
+            </div>
+          </div>
+        </div>
+        <p class="voice-status" hidden></p>
+        <form class="composer" autocomplete="off">
+            <label class="sr-only" for="chatInput" data-t="placeholder"></label>
+            <input id="chatInput" type="text" data-t-placeholder="placeholder" />
+            <button type="button" class="round round--mic" data-mic data-t-label="mic">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            </button>
+            <button type="submit" class="round round--send" data-t-label="send">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+            </button>
+          </form>
+      </div>
+    </section>
+  </main>
 
   <!-- detail drawer -->
   <div class="drawer" id="drawer" hidden>
