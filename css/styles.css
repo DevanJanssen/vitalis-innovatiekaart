@@ -123,7 +123,7 @@ a { color: inherit; }
 .walk-rooms { position: absolute; inset: 0; }
 .room { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; visibility: hidden; }
 /* the drawing gets its own layer, so moving or pulsing dots never repaint it */
-.room svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform; }
+.room svg, .room canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform; }
 .walk-vignette {
   position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at 50% 38%, transparent 40%, rgba(240, 240, 230, .55) 100%);
@@ -152,6 +152,7 @@ a { color: inherit; }
 /* the dots on the objects; walk.js scales them to undo the camera zoom, so they stay the same size */
 .marker {
   position: absolute; width: 0; height: 0; padding: 0; border: 0; background: none;
+  will-change: transform; /* own layer: rescaling a dot must not repaint the whole room */
   --c: var(--red);
 }
 .marker[data-route="family"] { --c: var(--teal); }
@@ -201,6 +202,9 @@ a { color: inherit; }
 .round--light { background: var(--white); box-shadow: 0 4px 14px rgba(0, 0, 0, .1); }
 .round--light:hover { background: var(--yellow); }
 .round--light:disabled { opacity: .35; cursor: default; background: var(--white); }
+/* touch: scrolling passes many stops, so the text slides but never blinks out */
+@media (pointer: coarse) { .caption-inner { animation-name: rise-solid; } }
+@keyframes rise-solid { from { transform: translateY(6px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 
 /* detail drawer */
@@ -375,7 +379,7 @@ body[data-route="caregiver"] .marker:not([data-route="caregiver"]) { opacity: .2
 .dock-close { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 0; background: var(--cream); display: grid; place-items: center; }
 .dock-close:hover { background: var(--yellow); }
 
-.dock-bar { flex: none; display: grid; gap: 8px; }
+.dock-bar { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .dock .composer { box-shadow: 0 10px 30px rgba(0, 0, 0, .14); border-color: var(--white); }
 .dock .composer:focus-within { border-color: var(--teal); }
 .dock .voice-status { justify-content: center; background: var(--white); border-radius: 999px; padding: 6px 14px; width: fit-content; justify-self: center; }
@@ -424,7 +428,23 @@ body[data-route="caregiver"] .marker:not([data-route="caregiver"]) { opacity: .2
   .room-list { grid-template-columns: 1fr; }
   .chat-panel { padding: 16px; border-radius: 22px; }
   .chat-head .btn--ghost { padding: 6px 12px; font-size: .8rem; }
-  .avatar--lg { display: none; }
+  .avatar--lg, .dock-panel .avatar--lg { display: none; }
+  /* "new chat" becomes a round plus, so the title fits next to the buttons; its text stays for screen readers */
+  .chat-head, .dock-panel .chat-head { align-items: center; gap: 8px; }
+  .chat-head h2, .dock-panel .chat-head h2 { font-size: 1.15rem; line-height: 1.15; }
+  .chat-head .btn--ghost[data-newchat] {
+    flex: none; width: 44px; height: 44px; padding: 0; font-size: 0; display: grid; place-items: center;
+    background: linear-gradient(var(--ink) 0 0) center / 16px 2.5px no-repeat, linear-gradient(var(--ink) 0 0) center / 2.5px 16px no-repeat, var(--white);
+  }
+  /* long badges wrap inside their card instead of sticking out */
+  .badge { white-space: normal; max-width: 100%; text-align: left; border-radius: 14px; }
+  .bubble { flex: 1; padding: 12px; }
+  .bubble.typing { flex: none; padding: 18px; }
+  .chat-cards { grid-template-columns: minmax(0, 1fr); }
+  .dock-panel .messages { flex: 1 1 auto; height: auto; } /* shrink with the panel on short screens */
+  .chat-card h3 { hyphens: auto; overflow-wrap: anywhere; }
+  .messages .avatar { width: 30px; height: 30px; }
+  .messages .avatar .icon { width: 18px; height: 18px; }
   .chat-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 2px; }
   .chat-chips .chip { flex: none; }
   .cat-btn { padding: 8px 12px 8px 10px; font-size: .85rem; }
@@ -449,6 +469,15 @@ body[data-route="caregiver"] .marker:not([data-route="caregiver"]) { opacity: .2
   .dock-panel { padding: 12px; }
   .dock .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .dock .chip { flex: none; }
+}
+/* the smallest phones, also with larger text: keep the header inside the screen */
+@media (max-width: 374px) {
+  .site-header .bar { padding-inline: 12px; }
+  .nav { gap: 5px; }
+  .logo, .v2 .logo { width: 62px; }
+  .version-btn { padding: 6px 5px 6px 8px; font-size: 13px; }
+  .text-size .a-small { display: none; }
+  .text-size, .v2 .text-size { padding: 8px 10px; }
 }
 /* Version 2 on phones: once there is an answer the filters fold away; only a filter that is on stays, to turn it off */
 @media (max-width: 760px), (hover: none) and (max-height: 500px) {
